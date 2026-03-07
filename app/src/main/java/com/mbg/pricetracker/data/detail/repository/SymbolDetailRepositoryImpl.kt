@@ -43,7 +43,9 @@ class SymbolDetailRepositoryImpl @Inject constructor(
                 }
             })
 
-            awaitClose { /*webSocketService.close()*/ }
+            awaitClose {
+                webSocketService.unregisterListener()
+            }
 
         }.flowOn(ioDispatcher)
     }

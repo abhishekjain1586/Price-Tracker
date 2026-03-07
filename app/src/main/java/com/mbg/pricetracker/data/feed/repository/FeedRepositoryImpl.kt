@@ -55,22 +55,10 @@ class FeedRepositoryImpl @Inject constructor(
                 }
             })
 
-            awaitClose { /*webSocketService.close()*/ }
+            awaitClose {
+                webSocketService.unregisterListener()
+            }
 
         }.flowOn(ioDispatcher)
-
-        /*val value = suspendCancellableCoroutine {
-            webSocketService.open(listener = object : WebSocketService.OnResultListener {
-                override fun onResult(text: String?) {
-                    it.resume(value = text)
-                }
-
-                override fun onFailure(throwable: Throwable) {
-                    it.resumeWithException(throwable)
-                }
-            })
-        }
-
-        return flow { emit(value) }*/
     }
 }

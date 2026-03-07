@@ -34,6 +34,10 @@ class WebSocketService @Inject constructor(
         this.resultListener = resultListener
     }
 
+    fun unregisterListener() {
+        this.resultListener = null
+    }
+
     fun sendMessage(msg: String) {
         webSocket?.send(text = msg)
     }
@@ -41,7 +45,7 @@ class WebSocketService @Inject constructor(
     fun disconnect() {
         webSocket?.close(1000, "Normal Closure")
         webSocket = null
-        resultListener = null
+        unregisterListener()
     }
 
     override fun onOpen(webSocket: WebSocket, response: Response) {

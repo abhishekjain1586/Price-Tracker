@@ -33,7 +33,8 @@ class FeedViewModel @Inject constructor(
     private val _event = MutableSharedFlow<Event>()
     val event = _event.asSharedFlow()
 
-    private var trackerJob: Job? = null
+    private var observerJob: Job? = null
+    private var feedJob: Job? = null
 
     private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
         _uiState.update { it.copy(connected = false, tracking = false) }
@@ -57,7 +58,7 @@ class FeedViewModel @Inject constructor(
 
         observe()
 
-        trackerJob = viewModelScope.launch(exceptionHandler) {
+        feedJob = viewModelScope.launch(exceptionHandler) {
             _uiState.update { state -> state.copy(tracking = true) }
             while (uiState.value.tracking) {
                 sendFeedUseCase.invoke()
@@ -67,7 +68,7 @@ class FeedViewModel @Inject constructor(
     }
 
     private fun observe() {
-        viewModelScope.launch(exceptionHandler) {
+        observerJob = viewModelScope.launch(exceptionHandler) {
             getFeedUseCase.invoke().collect { newLst ->
                 _uiState.update { state ->
                     val updatedLst = when (uiState.value.stocks.size) {
@@ -87,7 +88,8 @@ class FeedViewModel @Inject constructor(
     }
 
     fun onStop() {
-        trackerJob?.cancel()
+        feedJob?.cancel()
+        observerJob?.cancel()
         _uiState.update { it.copy(tracking = false) }
     }
 
